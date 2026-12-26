@@ -1,6 +1,6 @@
 // client/src/api/payments.js
 
-const API_BASE = 'http://localhost/cutvault/api/payments.php';
+const API_BASE = 'http://localhost/cutvault/server/api/payments.php';
 
 async function handleResponse(res) {
   const text = await res.text();

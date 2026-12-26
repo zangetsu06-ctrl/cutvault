@@ -1,5 +1,5 @@
 // Single source of truth for the PHP assets API endpoint
-export const ASSETS_API_URL = 'http://localhost/cutvault/api/assets.php';
+export const ASSETS_API_URL = 'http://localhost/cutvault/server/api/assets.php';
 
 export class ApiError extends Error {
   constructor(message, status) {

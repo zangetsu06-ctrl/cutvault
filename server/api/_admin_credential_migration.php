@@ -2,7 +2,7 @@
 /**
  * _admin_credential_migration.php
  *
- * Run this ONCE via browser: http://localhost/cutvault/api/_admin_credential_migration.php
+ * Run this ONCE via browser: http://localhost/cutvault/server/api/_admin_credential_migration.php
  *
  * What it does:
  *  1. Demotes all existing 'admin' users to 'user' role.

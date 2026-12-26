@@ -22,7 +22,7 @@ function ForgotPasswordModal({ onClose }) {
 
     try {
       const res = await fetch(
-        'http://localhost/cutvault/api/auth.php?action=forgot-password',
+        'http://localhost/cutvault/server/api/auth.php?action=forgot-password',
         {
           method: 'POST',
           credentials: 'include',

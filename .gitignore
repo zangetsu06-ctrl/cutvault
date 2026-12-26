@@ -2,8 +2,8 @@
 node_modules/
 
 # API secrets & uploads
-api/.env
-api/uploads/
+server/api/.env
+server/api/uploads/
 
 # Large media files
 *.mp4
@@ -19,8 +19,7 @@ api/uploads/
 client/dist/
 
 # Local tool / test / backup files
-.freebuff/
-api/test-env.php
-api/_smtp_test.php
-api/info.php
+server/api/test-env.php
+server/api/_smtp_test.php
+server/api/info.php
 server/index.backup.js

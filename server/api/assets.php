@@ -89,7 +89,7 @@ try {
             foreach ($assets as &$a) {
                 $a['is_pro'] = (int)($a['is_pro'] ?? 0);
                 $a['cover_image_url'] = !empty($a['cover_image'])
-                    ? $baseUrl . '/cutvault/api/uploads/' . $a['cover_image']
+                    ? $baseUrl . '/cutvault/server/api/uploads/' . $a['cover_image']
                     : null;
             }
             unset($a);
@@ -349,7 +349,7 @@ try {
             $newId = (int)$pdo->lastInsertId();
             $uploaderUsername = $_SESSION['user']['username'] ?? 'Unknown';
             $baseUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http') . '://' . $_SERVER['HTTP_HOST'];
-            $coverImageUrl = $coverImageName ? $baseUrl . '/cutvault/api/uploads/' . $coverImageName : null;
+            $coverImageUrl = $coverImageName ? $baseUrl . '/cutvault/server/api/uploads/' . $coverImageName : null;
             echo json_encode([
                 "data" => [
                     "id"                => $newId,

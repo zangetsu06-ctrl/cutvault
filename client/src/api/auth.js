@@ -1,4 +1,4 @@
-const BASE_URL = 'http://localhost/cutvault/api/auth.php';
+const BASE_URL = 'http://localhost/cutvault/server/api/auth.php';
 
 export async function loginApi(credentials) {
   const res = await fetch(`${BASE_URL}?action=login`, {
@@ -70,4 +70,4 @@ export async function resetPasswordApi(token, password) {
   const data = await res.json();
   if (!res.ok) throw new Error(data.error || 'Failed to reset password');
   return data.data;
-}
+}

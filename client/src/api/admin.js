@@ -1,6 +1,6 @@
 // client/src/api/admin.js
 
-const API_BASE = 'http://localhost/cutvault/api/admin.php';
+const API_BASE = 'http://localhost/cutvault/server/api/admin.php';
 
 async function handleResponse(res) {
   const text = await res.text();
