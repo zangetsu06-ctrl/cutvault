@@ -59,3 +59,15 @@ export async function checkMeApi() {
   const data = await res.json();
   return data.data;
 }
+
+export async function resetPasswordApi(token, password) {
+  const res = await fetch(`${BASE_URL}?action=reset-password`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+    body: JSON.stringify({ token, password }),
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error || 'Failed to reset password');
+  return data.data;
+}

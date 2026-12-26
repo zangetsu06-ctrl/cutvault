@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ToastContext } from './ToastContext';
 
 
@@ -7,6 +7,14 @@ let idCounter = 0;
 export function ToastProvider({ children }) {
   const [toasts, setToasts] = useState([]);
   const timers = useRef({});
+
+  // Clean up any lingering timers if the provider unmounts
+  useEffect(() => {
+    const current = timers.current;
+    return () => {
+      Object.values(current).forEach(clearTimeout);
+    };
+  }, []);
 
   const dismiss = useCallback((id) => {
     setToasts((prev) => prev.filter((t) => t.id !== id));
@@ -24,11 +32,16 @@ export function ToastProvider({ children }) {
     [dismiss],
   );
 
-  const toast = {
-    success: (msg) => push(msg, 'success'),
-    error: (msg) => push(msg, 'error'),
-    info: (msg) => push(msg, 'info'),
-  };
+  // Stable identity — a fresh object here would re-render every useToast()
+  // consumer (e.g. the entire App) on each state change.
+  const toast = useMemo(
+    () => ({
+      success: (msg) => push(msg, 'success'),
+      error: (msg) => push(msg, 'error'),
+      info: (msg) => push(msg, 'info'),
+    }),
+    [push],
+  );
 
   return (
     <ToastContext.Provider value={toast}>

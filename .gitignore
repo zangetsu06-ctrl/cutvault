@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# API secrets & uploads
+api/.env
+api/uploads/
+
+# Large media files
+*.mp4
+*.mov
+*.avi
+*.mkv
+*.webm
+
+# Logs
+*.log
+
+# Build output
+client/dist/
+
+# Local tool / test / backup files
+.freebuff/
+api/test-env.php
+api/_smtp_test.php
+api/info.php
+server/index.backup.js

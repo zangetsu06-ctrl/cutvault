@@ -1,4 +1,4 @@
-export default function LandingPage({ onGetStarted }) {
+export default function LandingPage({ onGetStarted, onPricing }) {
   return (
     <div className="min-h-screen bg-white">
       {/* Navigation */}
@@ -11,6 +11,12 @@ export default function LandingPage({ onGetStarted }) {
             <span className="text-xl font-bold text-slate-900">CutVault</span>
           </div>
           <div className="flex items-center gap-4">
+            <button
+              onClick={onPricing || onGetStarted}
+              className="rounded-lg px-4 py-2 text-sm font-medium text-slate-600 hover:text-slate-900 transition-colors"
+            >
+              Pricing
+            </button>
             <button
               onClick={onGetStarted}
               className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800 transition-colors"
@@ -78,7 +84,7 @@ export default function LandingPage({ onGetStarted }) {
                   </svg>
                 ),
                 title: 'Organize with Categories',
-                description: 'Tag assets as Raw Footage, B-Roll, Music, SFX, Graphics, and more. Find exactly what you need in seconds.',
+                description: 'Tag assets as Raw Footage, B-Roll, Music, SFX, and more. Find exactly what you need in seconds.',
               },
               {
                 icon: (

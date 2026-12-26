@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react';
-import { 
-  fetchAssets, 
-  createAsset, 
-  deleteAsset, 
-  downloadAsset, 
-  ASSET_CATEGORIES 
+import {
+  fetchAssets,
+  createAsset,
+  deleteAsset,
+  downloadAsset,
+  ASSET_CATEGORIES,
 } from '../api/assets';
 
 export default function FileManager() {
@@ -21,9 +21,9 @@ export default function FileManager() {
     try {
       setError('');
       const data = await fetchAssets({ search, category });
-      setAssets(data);
+      setAssets(Array.isArray(data) ? data : []);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Could not load assets.');
     }
   };
 
@@ -42,16 +42,13 @@ export default function FileManager() {
     setError('');
 
     try {
-      const formData = new FormData();
-      formData.append('file', file);
-      formData.append('category', selectedCategory);
-
-      await createAsset(formData);
+      // createAsset builds the FormData itself — just pass the plain payload
+      await createAsset({ file, category: selectedCategory });
       setFile(null);
       e.target.reset();
       await loadAssets();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Upload failed.');
     } finally {
       setLoading(false);
     }
@@ -64,16 +61,16 @@ export default function FileManager() {
       await deleteAsset(id);
       await loadAssets();
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Delete failed.');
     }
   };
 
   // Handle Download
-  const handleDownload = async (id, name) => {
+  const handleDownload = async (id) => {
     try {
-      await downloadAsset(id, name);
+      downloadAsset(id);
     } catch (err) {
-      setError(err.message);
+      setError(err.message || 'Download failed.');
     }
   };
 
@@ -85,14 +82,14 @@ export default function FileManager() {
 
       {/* Upload Form */}
       <form onSubmit={handleUpload} className="p-4 mb-6 border rounded bg-gray-50 flex flex-wrap gap-4 items-center">
-        <input 
-          type="file" 
-          onChange={(e) => setFile(e.target.files[0])} 
-          required 
+        <input
+          type="file"
+          onChange={(e) => setFile(e.target.files[0])}
+          required
           className="border p-2 rounded flex-1"
         />
-        <select 
-          value={selectedCategory} 
+        <select
+          value={selectedCategory}
           onChange={(e) => setSelectedCategory(e.target.value)}
           className="border p-2 rounded"
         >
@@ -100,9 +97,9 @@ export default function FileManager() {
             <option key={cat} value={cat}>{cat}</option>
           ))}
         </select>
-        <button 
-          type="submit" 
-          disabled={loading || !file} 
+        <button
+          type="submit"
+          disabled={loading || !file}
           className="bg-blue-600 text-white px-4 py-2 rounded disabled:opacity-50"
         >
           {loading ? 'Uploading...' : 'Upload Asset'}
@@ -111,16 +108,16 @@ export default function FileManager() {
 
       {/* Search & Filter Controls */}
       <div className="flex gap-4 mb-6">
-        <input 
-          type="text" 
-          placeholder="Search assets..." 
-          value={search} 
-          onChange={(e) => setSearch(e.target.value)} 
+        <input
+          type="text"
+          placeholder="Search assets..."
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
           className="border p-2 rounded flex-1"
         />
-        <select 
-          value={category} 
-          onChange={(e) => setCategory(e.target.value)} 
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
           className="border p-2 rounded"
         >
           <option value="">All Categories</option>
@@ -137,19 +134,19 @@ export default function FileManager() {
             <div>
               <span className="text-xs font-semibold px-2 py-1 bg-gray-200 rounded">{asset.category || 'Other'}</span>
               <h3 className="font-bold text-lg mt-2 truncate" title={asset.original_name}>
-                {asset.original_name}
+                {asset.title || asset.original_name}
               </h3>
-              <p className="text-sm text-gray-500">{(asset.file_size / (1024 * 1024)).toFixed(2)} MB</p>
+              <p className="text-sm text-gray-500">{((asset.file_size || 0) / (1024 * 1024)).toFixed(2)} MB</p>
             </div>
             <div className="flex justify-between items-center mt-4 pt-2 border-t">
-              <button 
-                onClick={() => handleDownload(asset.id, asset.original_name)} 
+              <button
+                onClick={() => handleDownload(asset.id)}
                 className="text-blue-600 hover:underline font-medium text-sm"
               >
                 Download
               </button>
-              <button 
-                onClick={() => handleDelete(asset.id)} 
+              <button
+                onClick={() => handleDelete(asset.id)}
                 className="text-red-600 hover:underline font-medium text-sm"
               >
                 Delete

@@ -10,19 +10,8 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 
-// CORS Headers
-header('Access-Control-Allow-Origin: http://localhost:5173');
-header('Access-Control-Allow-Credentials: true');
-header('Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type, Authorization');
-header('Content-Type: application/json');
-
-if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
-    http_response_code(200);
-    exit();
-}
-
 require_once __DIR__ . '/db.php';
+require_once __DIR__ . '/mailer.php';
 
 $rawInput = file_get_contents('php://input');
 $input = json_decode($rawInput, true) ?: $_POST;
@@ -73,7 +62,7 @@ switch ($action) {
         }
 
         $hashedPassword = password_hash($password, PASSWORD_BCRYPT);
-        $stmt = $pdo->prepare("INSERT INTO users (username, email, password, role) VALUES (:u, :e, :p, 'user')");
+        $stmt = $pdo->prepare("INSERT INTO users (username, email, password, role, last_login_at, last_active_at) VALUES (:u, :e, :p, 'user', NOW(), NOW())");
         $stmt->execute(['u' => $username, 'e' => $email, 'p' => $hashedPassword]);
 
         $userId = $pdo->lastInsertId();
@@ -85,6 +74,10 @@ switch ($action) {
             'email' => $email,
             'role' => 'user'
         ];
+
+        // Send welcome email (non-blocking — signup succeeds regardless)
+        sendWelcomeEmail($email, $username);
+
         echo json_encode(["data" => $_SESSION['user']]);
         break;
 
@@ -111,6 +104,9 @@ switch ($action) {
 
         session_regenerate_id(true);
 
+        // Update login and active timestamps
+        $pdo->prepare("UPDATE users SET last_login_at = NOW(), last_active_at = NOW() WHERE id = ?")->execute([$user['id']]);
+
         $_SESSION['user'] = [
             'id' => (int)$user['id'],
             'username' => $user['username'],
@@ -122,6 +118,9 @@ switch ($action) {
 
     // ==================== LOGOUT ====================
     case 'logout':
+        if (isset($_SESSION['user']['id'])) {
+            $pdo->prepare("UPDATE users SET last_active_at = NULL WHERE id = ?")->execute([$_SESSION['user']['id']]);
+        }
         $_SESSION = [];
         if (ini_get("session.use_cookies")) {
             $params = session_get_cookie_params();
@@ -137,6 +136,7 @@ switch ($action) {
     // ==================== CHECK SESSION ====================
     case 'me':
         if (isset($_SESSION['user'])) {
+            $pdo->prepare("UPDATE users SET last_active_at = NOW() WHERE id = ?")->execute([$_SESSION['user']['id']]);
             echo json_encode(["data" => $_SESSION['user']]);
         } else {
             http_response_code(401);
@@ -150,7 +150,7 @@ switch ($action) {
 
         if (!$email) {
             http_response_code(400);
-            echo json_encode(["error" => "Email is required."]);
+            echo json_encode(["success" => false, "message" => "Email is required."]);
             exit();
         }
 
@@ -160,7 +160,10 @@ switch ($action) {
 
         if (!$user) {
             // Don't reveal if email exists
-            echo json_encode(["data" => "If the email exists, a reset link has been sent."]);
+            echo json_encode([
+                'success' => true,
+                'message' => 'If an account exists, a reset link has been sent.'
+            ]);
             exit();
         }
 
@@ -173,10 +176,24 @@ switch ($action) {
 
         $resetLink = "http://localhost:5173/reset-password?token=" . $token;
 
-        echo json_encode([
-            "data" => "Password reset link generated. Check console for link.",
-            "debug_reset_link" => $resetLink
-        ]);
+        $mailSent = sendPasswordResetEmail($email, $resetLink);
+
+        // Always return the reset link in debug_reset_link so the flow
+        // is testable even when SMTP is not configured.
+        if ($mailSent) {
+            echo json_encode([
+                'success'          => true,
+                'message'          => 'Password reset link has been sent to your email.',
+                'debug_reset_link' => $resetLink,
+            ]);
+        } else {
+            // SMTP failed — still return the link so dev can test the reset page
+            echo json_encode([
+                'success'          => true,
+                'message'          => 'Reset link generated. Email delivery failed — check browser console for the link.',
+                'debug_reset_link' => $resetLink,
+            ]);
+        }
         break;
 
     // ==================== RESET PASSWORD ====================
